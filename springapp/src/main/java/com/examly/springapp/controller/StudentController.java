@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/students")
@@ -18,12 +19,11 @@ public class StudentController {
     @Autowired
     private StudentService studentService;
 
-    
     @PostMapping
-public ResponseEntity<Student> createStudent(@RequestBody @Valid Student student) {
-    return new ResponseEntity<>(studentService.createStudent(student), HttpStatus.CREATED);
-}
-
+    public ResponseEntity<Student> createStudent(@RequestBody @Valid Student student) {
+        Student createdStudent = studentService.createStudent(student);
+        return new ResponseEntity<>(createdStudent, HttpStatus.CREATED);
+    }
 
     @GetMapping
     public ResponseEntity<List<Student>> getAllStudents() {
@@ -32,9 +32,15 @@ public ResponseEntity<Student> createStudent(@RequestBody @Valid Student student
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getStudentById(@PathVariable Long id) {
-        return studentService.getStudentById(id)
-                .map(ResponseEntity::ok)
-                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
+public ResponseEntity<?> getStudentById(@PathVariable Long id) {
+    Optional<Student> studentOptional = studentService.getStudentById(id);
+
+    if (studentOptional.isPresent()) {
+        return ResponseEntity.ok(studentOptional.get());
+    } else {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Student not found");
     }
-} 
+}
+
+
+}

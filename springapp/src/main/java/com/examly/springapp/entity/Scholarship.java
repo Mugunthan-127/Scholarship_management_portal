@@ -11,11 +11,11 @@ public class Scholarship {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "Name is required")
-    @Size(min = 5, max = 100)
+    @NotBlank(message = "Scholarship name is required")
+    @Size(min = 5, max = 100, message = "Name must be 5 to 100 characters")
     private String name;
 
-    @Size(max = 500)
+    @Size(max = 500, message = "Description must not exceed 500 characters")
     private String description;
 
     @Positive(message = "Amount must be positive")
@@ -32,8 +32,7 @@ public class Scholarship {
     // Constructors
     public Scholarship() {}
 
-    public Scholarship(Long id, String name, String description, Double amount,
-                       LocalDate deadline, String criteria, boolean isActive) {
+    public Scholarship(Long id, String name, String description, Double amount, LocalDate deadline, String criteria, boolean isActive) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -44,7 +43,6 @@ public class Scholarship {
     }
 
     // Getters and Setters
-    // (generate with IDE or manually)
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -64,5 +62,5 @@ public class Scholarship {
     public void setCriteria(String criteria) { this.criteria = criteria; }
 
     public boolean getIsActive() { return isActive; }
-    public void setIsActive(boolean active) { isActive = active; }
+    public void setIsActive(boolean isActive) { this.isActive = isActive; }
 }
