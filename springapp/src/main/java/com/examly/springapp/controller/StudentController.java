@@ -18,11 +18,12 @@ public class StudentController {
     @Autowired
     private StudentService studentService;
 
+    
     @PostMapping
-    public ResponseEntity<Student> createStudent(@Valid @RequestBody Student student) {
-        Student createdStudent = studentService.createStudent(student);
-        return new ResponseEntity<>(createdStudent, HttpStatus.CREATED);
-    }
+public ResponseEntity<Student> createStudent(@RequestBody @Valid Student student) {
+    return new ResponseEntity<>(studentService.createStudent(student), HttpStatus.CREATED);
+}
+
 
     @GetMapping
     public ResponseEntity<List<Student>> getAllStudents() {

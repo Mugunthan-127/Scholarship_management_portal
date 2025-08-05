@@ -17,8 +17,8 @@ public class Student {
     @NotBlank(message = "Name is required")
     private String name;
 
-    @Email(message = "Invalid email")
-    @NotBlank(message = "Email is required")
+    @Email(message = "Invalid email format")
+@NotBlank(message = "Email is required")
     private String email;
 
     @NotBlank(message = "Phone number is required")

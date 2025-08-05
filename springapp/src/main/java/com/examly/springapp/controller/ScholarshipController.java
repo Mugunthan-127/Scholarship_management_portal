@@ -1,54 +1,53 @@
 package com.examly.springapp.controller;
 
 import com.examly.springapp.entity.Scholarship;
-import com.examly.springapp.exception.ResourceNotFoundException;
 import com.examly.springapp.service.ScholarshipService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/scholarships")
+@RequestMapping("/scholarships")
 public class ScholarshipController {
 
     @Autowired
     private ScholarshipService scholarshipService;
 
+    // ✅ CREATE a scholarship
     @PostMapping
     public ResponseEntity<?> createScholarship(@Valid @RequestBody Scholarship scholarship) {
-        if (scholarship.getDeadline().isBefore(LocalDate.now())) {
-            return ResponseEntity.badRequest().body(new ErrorResponse("Deadline must be a future date"));
+        if (scholarship.getDeadline() != null && scholarship.getDeadline().isBefore(LocalDate.now())) {
+            return ResponseEntity.badRequest().body("Deadline must be in the future");
         }
         Scholarship saved = scholarshipService.createScholarship(scholarship);
-        return new ResponseEntity<>(saved, HttpStatus.CREATED);
+        return ResponseEntity.status(201).body(saved);
     }
 
+    // ✅ GET all scholarships
     @GetMapping
-    public ResponseEntity<List<Scholarship>> getScholarships(@RequestParam(required = false) Boolean active) {
-        if (active != null) {
-            return ResponseEntity.ok(scholarshipService.getScholarshipsByActive(active));
+    public ResponseEntity<List<Scholarship>> getAllScholarships(@RequestParam(required = false) Boolean active) {
+        if (active != null && active) {
+            return ResponseEntity.ok(scholarshipService.getScholarshipsByActive(true));
+        } else {
+            return ResponseEntity.ok(scholarshipService.getAllScholarships());
         }
-        return ResponseEntity.ok(scholarshipService.getAllScholarships());
     }
 
+    // ✅ GET by ID
     @GetMapping("/{id}")
-    public ResponseEntity<?> getScholarshipById(@PathVariable Long id) {
-        Optional<Scholarship> scholarship = scholarshipService.getScholarshipById(id);
-        if (scholarship.isEmpty()) {
-            throw new ResourceNotFoundException("Scholarship not found");
-        }
-        return ResponseEntity.ok(scholarship.get());
+public ResponseEntity<?> getScholarshipById(@PathVariable Long id) {
+    Optional<Scholarship> optionalScholarship = scholarshipService.getScholarshipById(id);
+    if (optionalScholarship.isPresent()) {
+        return ResponseEntity.ok(optionalScholarship.get());
+    } else {
+        return ResponseEntity.status(404).body(Map.of("message", "Scholarship not found"));
     }
+}
 
-    static class ErrorResponse {
-        private String message;
-        public ErrorResponse(String message) { this.message = message; }
-        public String getMessage() { return message; }
-    }
-} 
+}

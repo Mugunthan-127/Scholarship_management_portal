@@ -30,6 +30,7 @@ class StudentServiceImpl implements StudentService {
     public List<Student> getAllStudents() {
         return studentRepository.findAll();
     }
+    
 
     @Override
     public Optional<Student> getStudentById(Long id) {
