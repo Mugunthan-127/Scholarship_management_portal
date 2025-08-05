@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +25,13 @@ public class StudentController {
         Student createdStudent = studentService.createStudent(student);
         return new ResponseEntity<>(createdStudent, HttpStatus.CREATED);
     }
+    @GetMapping("/{id}")
+public ResponseEntity<Student> getStudent(@PathVariable Long id) {
+    return studentService.getStudentById(id)
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
+}
+
 
     @GetMapping
     public ResponseEntity<List<Student>> getAllStudents() {
@@ -31,16 +39,7 @@ public class StudentController {
         return ResponseEntity.ok(students);
     }
 
-    @GetMapping("/{id}")
-public ResponseEntity<?> getStudentById(@PathVariable Long id) {
-    Optional<Student> studentOptional = studentService.getStudentById(id);
-
-    if (studentOptional.isPresent()) {
-        return ResponseEntity.ok(studentOptional.get());
-    } else {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Student not found");
-    }
-}
+    
 
 
 }
