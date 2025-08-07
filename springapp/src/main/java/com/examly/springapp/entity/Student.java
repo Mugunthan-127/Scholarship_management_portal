@@ -35,5 +35,6 @@ public class Student {
   @DecimalMin(value = "0.0")
   @DecimalMax(value = "10.0")
   private double cgpa;
+  
 }
 

@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -77,12 +76,4 @@ app.setComments(comments);
 
 return applicationRepository.save(app);
 }
-
-    // ✅ Add DELETE logic here
-    public void deleteApplication(Long id) {
-        if (!applicationRepository.existsById(id)) {
-            throw new NoSuchElementException("Application not found");
-        }
-        applicationRepository.deleteById(id);
-    }
 }
