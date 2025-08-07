@@ -10,31 +10,30 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Student {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @NotBlank(message = "Name is required")
+  private String name;
 
-    @NotBlank(message = "Name is required")
-    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
-    private String name;
+  @Email(message = "Invalid email")
+  @NotBlank(message = "Email is required")
+  private String email;
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email format")
-    private String email;
+  @NotBlank(message = "Phone number is required")
+  @Size(min = 10, max = 10, message = "Phone number must be 10 digits")
+  private String phoneNumber;
 
-    @NotBlank(message = "Phone number is required")
-    @Pattern(regexp = "\\d{10}", message = "Phone number must be exactly 10 digits")
-    private String phoneNumber;
+  @NotBlank(message = "Department is required")
+  private String department;
 
-    @NotBlank(message = "Department is required")
-    private String department;
+  @Min(value = 1)
+  @Max(value = 4)
+  private int yearOfStudy;
 
-    @Min(value = 1, message = "Year of study must be at least 1")
-    @Max(value = 4, message = "Year of study cannot be more than 4")
-    private int yearOfStudy;
-
-    @DecimalMin(value = "0.0", inclusive = true, message = "CGPA cannot be less than 0.0")
-    @DecimalMax(value = "10.0", inclusive = true, message = "CGPA cannot be more than 10.0")
-    private double cgpa;
+  @DecimalMin(value = "0.0")
+  @DecimalMax(value = "10.0")
+  private double cgpa;
 }
+
