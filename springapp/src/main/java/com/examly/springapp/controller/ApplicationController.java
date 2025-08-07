@@ -3,7 +3,10 @@ package com.examly.springapp.controller;
 import com.examly.springapp.entity.*;
 import com.examly.springapp.exception.BadRequestException;
 import com.examly.springapp.exception.ErrorResponse;
+import com.examly.springapp.exception.ResourceNotFoundException;
+import com.examly.springapp.repository.ApplicationRepository;
 import com.examly.springapp.service.ApplicationService;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,6 +24,9 @@ public class ApplicationController {
 
     @Autowired
     private ApplicationService applicationService;
+
+    @Autowired
+    private ApplicationRepository applicationRepository;
 
 @PostMapping
 public ResponseEntity<?> createApplication(@Valid @RequestBody CreateApplicationRequest request) {
@@ -96,5 +102,11 @@ public static class CreateApplicationRequest {
 
         public String getComments() { return comments; }
         public void setComments(String comments) { this.comments = comments; }
+    }
+  public void deleteApplication(Long id) {
+        if (!applicationRepository.existsById(id)) {
+            throw new NoSuchElementException("Application not found");
+        }
+        applicationRepository.deleteById(id);
     }
 }

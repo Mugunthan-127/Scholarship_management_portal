@@ -1,7 +1,9 @@
 package com.examly.springapp.service;
 
 import com.examly.springapp.entity.Scholarship;
+import com.examly.springapp.exception.ResourceNotFoundException;
 import com.examly.springapp.repository.ScholarshipRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +17,8 @@ public interface ScholarshipService {
   List<Scholarship> getAllScholarships();
   List<Scholarship> getScholarshipsByActive(boolean isActive);
   Optional<Scholarship> getScholarshipById(Long id);
+  Scholarship updateScholarship(Long id, Scholarship scholarship);
+void deleteScholarship(Long id);
 }
 
 @Service
@@ -44,5 +48,29 @@ public List<Scholarship> getScholarshipsByActive(boolean isActive) {
   public Optional<Scholarship> getScholarshipById(Long id) {
     return scholarshipRepository.findById(id);
   }
+
+  @Override
+public Scholarship updateScholarship(Long id, Scholarship scholarship) {
+    Scholarship existing = scholarshipRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Scholarship not found"));
+
+    existing.setName(scholarship.getName());
+    existing.setDescription(scholarship.getDescription());
+    existing.setAmount(scholarship.getAmount());
+    existing.setDeadline(scholarship.getDeadline());
+    existing.setCriteria(scholarship.getCriteria());
+    existing.setIsActive(scholarship.getIsActive());
+
+    return scholarshipRepository.save(existing);
+}
+
+@Override
+public void deleteScholarship(Long id) {
+    if (!scholarshipRepository.existsById(id)) {
+        throw new ResourceNotFoundException("Scholarship not found");
+    }
+    scholarshipRepository.deleteById(id);
+}
+
 }
 

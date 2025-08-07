@@ -56,6 +56,39 @@ public ResponseEntity<?> createScholarship(@Valid @RequestBody Scholarship schol
     return ResponseEntity.ok(scholarship.get());
   }
 
+  @PutMapping("/{id}")
+public ResponseEntity<?> updateScholarship(@PathVariable Long id,
+                                           @Valid @RequestBody Scholarship scholarship,
+                                           BindingResult result) {
+    if (result.hasErrors()) {
+        return ResponseEntity.badRequest()
+               .body(new ErrorResponse(result.getFieldError().getDefaultMessage()));
+    }
+
+    try {
+        Scholarship updated = scholarshipService.updateScholarship(id, scholarship);
+        return ResponseEntity.ok(updated);
+    } catch (ResourceNotFoundException e) {
+        throw e;
+    } catch (Exception e) {
+        return ResponseEntity.internalServerError()
+               .body(new ErrorResponse("Failed to update scholarship"));
+    }
+}
+@DeleteMapping("/{id}")
+public ResponseEntity<?> deleteScholarship(@PathVariable Long id) {
+    try {
+        scholarshipService.deleteScholarship(id);
+        return ResponseEntity.noContent().build();
+    } catch (ResourceNotFoundException e) {
+        throw e;
+    } catch (Exception e) {
+        return ResponseEntity.internalServerError()
+               .body(new ErrorResponse("Failed to delete scholarship"));
+    }
+}
+
+
   static class ErrorResponse {
     private String message;
     public ErrorResponse(String message) { this.message = message; }

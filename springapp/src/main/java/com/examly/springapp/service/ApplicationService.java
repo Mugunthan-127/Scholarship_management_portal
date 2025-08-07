@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -25,10 +26,9 @@ public class ApplicationService {
     public Application createApplication(Long studentId, Long scholarshipId, String documents) {
         // 1. Find student (exact match to test expectation)
         //Student student = studentRepository.findById(studentId)
-        //    .orElseThrow(() -> new IllegalArgumentException("Student not found"));
         
         Student student = studentRepository.findById(studentId)
-           .orElseThrow(() -> new BadRequestException("Student not found"));
+           .orElseThrow(() -> new IllegalArgumentException("Student not found"));
         
         // 2. Find scholarship (was missing in your code)
         Scholarship scholarship = scholarshipRepository.findById(scholarshipId)
@@ -77,4 +77,12 @@ app.setComments(comments);
 
 return applicationRepository.save(app);
 }
+
+    // ✅ Add DELETE logic here
+    public void deleteApplication(Long id) {
+        if (!applicationRepository.existsById(id)) {
+            throw new NoSuchElementException("Application not found");
+        }
+        applicationRepository.deleteById(id);
+    }
 }
