@@ -32,6 +32,7 @@ function App() {
         <Route path="/applications" element={<ApplicationList />} />
         <Route path="/applications/new" element={<ApplicationForm />} />
         <Route path="/applications/:id" element={<ApplicationDetail />} />
+    
       </Routes>
     </Router>
   );
