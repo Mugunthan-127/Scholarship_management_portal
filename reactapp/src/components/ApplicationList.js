@@ -13,7 +13,7 @@ function ApplicationList() {
 
   const fetchApplications = async () => {
     try {
-      const response = await axios.get('/api/applications'); // Mock in test
+      const response = await axios.get('/api/applications');
       setApplications(response.data);
       setFiltered(response.data);
     } catch (error) {
@@ -59,7 +59,9 @@ function ApplicationList() {
             <li key={app.id} className="border border-gray-200 p-4 rounded">
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="font-semibold">{app.studentName} applied for {app.scholarshipName}</p>
+                  <p className="font-semibold">
+                    {app.student.name} applying for {app.scholarship.name}
+                  </p>
                   <p className="text-sm text-gray-500">Status: {app.status}</p>
                 </div>
                 <Link to={`/applications/${app.id}`} className="text-blue-600 hover:underline">Details</Link>

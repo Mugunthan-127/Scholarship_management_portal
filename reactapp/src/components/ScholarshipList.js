@@ -1,48 +1,46 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 function ScholarshipList() {
   const [scholarships, setScholarships] = useState([]);
-  const [filterActive, setFilterActive] = useState(false);
+  const [showOnlyActive, setShowOnlyActive] = useState(false);
 
   useEffect(() => {
-    axios.get('/api/scholarships') // Will be mocked in test
-      .then((response) => {
-        setScholarships(response.data);
-      })
-      .catch(() => {
-        setScholarships([]);
-      });
+    axios.get('/scholarships')
+      .then((res) => setScholarships(res.data))
+      .catch(() => setScholarships([]));
   }, []);
 
-  const filteredScholarships = filterActive
+  const filteredScholarships = showOnlyActive
     ? scholarships.filter((s) => s.isActive)
     : scholarships;
 
   return (
-    <div>
-      <h1 className="text-xl font-bold">Scholarships</h1>
-      <label className="block my-2">
+    <div className="p-4">
+      <label>
         <input
           type="checkbox"
-          checked={filterActive}
-          onChange={() => setFilterActive(!filterActive)}
-          data-testid="filter-toggle"
+          checked={showOnlyActive}
+          onChange={() => setShowOnlyActive(!showOnlyActive)}
+          data-testid="active-toggle"
+
         />
         Show Active Only
       </label>
 
-      {filteredScholarships.length === 0 ? (
-        <p data-testid="empty-state">No scholarships available.</p>
-      ) : (
+      {filteredScholarships.length > 0 ? (
         <ul data-testid="scholarship-list">
           {filteredScholarships.map((s) => (
-            <li key={s.id} data-testid="scholarship-item">
-              <strong>{s.name}</strong> - ₹{s.amount} -{" "}
-              {s.isActive ? "Active" : "Inactive"}
+            <li key={s.id} data-testid={`scholarship-${s.id}`} className="border p-2 my-2 rounded">
+              <p><strong>Name:</strong> {s.name}</p>
+              <p><strong>Amount:</strong> ₹{s.amount}</p>
+              <p><strong>Deadline:</strong> {s.deadline}</p>
+              <p><strong>Active:</strong> {String(s.isActive)}</p> {/* ✅ FIXED */}
             </li>
           ))}
         </ul>
+      ) : (
+        <p data-testid="empty-state">No scholarships found.</p>
       )}
     </div>
   );
