@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import './StudentForm.css'; // Import the CSS
 
 const StudentForm = () => {
   const [formData, setFormData] = useState({
@@ -43,44 +44,44 @@ const StudentForm = () => {
     }
   };
 
- return (
-<div className="max-w-xl mx-auto p-6 bg-white shadow-md rounded mt-6">
-<h2 className="text-2xl font-bold mb-4">Register Student</h2>
-{message && <p role="alert" className="text-blue-600 mb-4">{message}</p>}
-<form onSubmit={handleSubmit} className="space-y-4">
-<div>
-<label htmlFor="name" className="block">Name</label>
-<input id="name" name="name" value={formData.name} onChange={handleChange} className="border rounded w-full p-2" />
-{errors.name && <p className="text-red-500">{errors.name}</p>}
+return (
+<div className="form-container">
+<h2 className="form-title">Register Student</h2>
+{message && <p role="alert" className="form-message">{message}</p>}
+<form onSubmit={handleSubmit} className="form">
+<div className="form-group">
+<label htmlFor="name">Name</label>
+<input id="name" name="name" value={formData.name} onChange={handleChange} />
+{errors.name && <p className="form-error">{errors.name}</p>}
 </div>
 
-<div>
-<label htmlFor="email" className="block">Email</label>
-<input id="email" type="email" name="email" value={formData.email} onChange={handleChange} className="border rounded w-full p-2" />
-{errors.email && <p className="text-red-500">{errors.email}</p>}
+<div className="form-group">
+<label htmlFor="email">Email</label>
+<input id="email" type="email" name="email" value={formData.email} onChange={handleChange} />
+{errors.email && <p className="form-error">{errors.email}</p>}
 </div>
 
-<div>
-<label htmlFor="phone" className="block">Phone Number</label>
-<input id="phone" name="phone" value={formData.phone} onChange={handleChange} className="border rounded w-full p-2" />
+<div className="form-group">
+<label htmlFor="phone">Phone Number</label>
+<input id="phone" name="phone" value={formData.phone} onChange={handleChange} />
 </div>
 
-<div>
-<label htmlFor="department" className="block">Department</label>
-<input id="department" name="department" value={formData.department} onChange={handleChange} className="border rounded w-full p-2" />
+<div className="form-group">
+<label htmlFor="department">Department</label>
+<input id="department" name="department" value={formData.department} onChange={handleChange} />
 </div>
 
-<div>
-<label htmlFor="year" className="block">Year of Study</label>
-<input id="year" name="year" value={formData.year} onChange={handleChange} className="border rounded w-full p-2" />
+<div className="form-group">
+<label htmlFor="year">Year of Study</label>
+<input id="year" name="year" value={formData.year} onChange={handleChange} />
 </div>
 
-<div>
-<label htmlFor="cgpa" className="block">CGPA</label>
-<input id="cgpa" name="cgpa" value={formData.cgpa} onChange={handleChange} className="border rounded w-full p-2" />
+<div className="form-group">
+<label htmlFor="cgpa">CGPA</label>
+<input id="cgpa" name="cgpa" value={formData.cgpa} onChange={handleChange} />
 </div>
 
-<button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">Register</button>
+<button type="submit" className="form-button">Register</button>
 </form>
 </div>
 );

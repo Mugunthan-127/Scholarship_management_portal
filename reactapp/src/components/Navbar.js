@@ -1,16 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import './Navbar.css';
 
 function Navbar() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const toggleMenu = () => {
+    setIsOpen(!isOpen);
+  };
+
   return (
-    <nav className="bg-blue-600 text-white px-6 py-4 shadow-md">
-      <div className="flex justify-between items-center">
-        <h1 className="text-xl font-bold">Scholarship System</h1>
-        <div className="space-x-4">
-          <Link to="/" className="hover:underline">Home</Link>
-          <Link to="/students/register" className="hover:underline">Register</Link>
-          <Link to="/scholarships" className="hover:underline">Scholarships</Link>
-          <Link to="/applications" className="hover:underline">Applications</Link>
+    <nav className="navbar">
+      <div className="navbar-container">
+        <h1 className="navbar-title">Scholarship System</h1>
+        <button className="navbar-toggle" onClick={toggleMenu}>
+          ☰
+        </button>
+        <div className={`navbar-links ${isOpen ? 'active' : ''}`}>
+          <Link to="/">Home</Link>
+          <Link to="/students/register">Register</Link>
+          <Link to="/scholarships">Scholarships</Link>
+          <Link to="/applications">Applications</Link>
         </div>
       </div>
     </nav>

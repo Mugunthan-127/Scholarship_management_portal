@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
+import './ScholarshipDetail.css';
 
 function ScholarshipDetail() {
   const { id } = useParams();
@@ -8,21 +9,15 @@ function ScholarshipDetail() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    axios.get(`/api/scholarships/${id}`) // Will be mocked
-      .then((res) => {
-        setScholarship(res.data);
-      })
-      .catch(() => {
-        setError(true);
-      });
+    axios.get(`/api/scholarships/${id}`)
+      .then((res) => setScholarship(res.data))
+      .catch(() => setError(true));
   }, [id]);
 
   if (error) {
     return (
-      <div className="p-6 max-w-xl mx-auto">
-        <h2 className="text-xl font-bold text-red-600" data-testid="error-state">
-          Scholarship not found
-        </h2>
+      <div className="scholarship-container">
+        <h2 className="error-text" data-testid="error-state">Scholarship not found</h2>
       </div>
     );
   }
@@ -30,13 +25,19 @@ function ScholarshipDetail() {
   if (!scholarship) return null;
 
   return (
-    <div className="max-w-2xl mx-auto mt-8 bg-white p-6 rounded shadow">
-      <h2 className="text-2xl font-bold">Scholarship Detail</h2>
-      <p className="mt-4">
-        <strong>{scholarship.name}</strong><br />
-        Amount: ₹{scholarship.amount}<br />
-        Status: {scholarship.isActive ? 'Active' : 'Inactive'}
-      </p>
+    <div className="scholarship-container">
+      <div className="card fade-in">
+        <img
+          src="https://cdn-icons-png.flaticon.com/512/3135/3135789.png"
+          alt="Scholarship"
+          className="scholarship-image"
+        />
+        <h2 className="scholarship-title">{scholarship.name}</h2>
+        <p className="scholarship-detail"><strong>Amount:</strong> ₹{scholarship.amount}</p>
+        <p className="scholarship-detail">
+          <strong>Status:</strong> {scholarship.isActive ? 'Active' : 'Inactive'}
+        </p>
+      </div>
     </div>
   );
 }
