@@ -11,4 +11,9 @@ public interface ScholarshipRepository extends JpaRepository<Scholarship, Long> 
     List<Scholarship> findByIsActiveTrue();
     
     List<Scholarship> findByIsActive(Boolean isActive);
+
+    List<Scholarship> findByNameContainingIgnoreCase(String name);
+
+List<Scholarship> findByNameContainingIgnoreCaseAndIsActive(String name, Boolean isActive);
+
 }

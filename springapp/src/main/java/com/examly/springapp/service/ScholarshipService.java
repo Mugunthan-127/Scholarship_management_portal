@@ -58,4 +58,16 @@ public class ScholarshipService {
                 })
                 .orElseThrow(() -> new RuntimeException("Scholarship not found with id: " + id));
     }
+
+    public List<Scholarship> searchScholarships(String keyword, Boolean active) {
+    if (keyword != null && active != null) {
+        return scholarshipRepository.findByNameContainingIgnoreCaseAndIsActive(keyword, active);
+    } else if (keyword != null) {
+        return scholarshipRepository.findByNameContainingIgnoreCase(keyword);
+    } else if (active != null) {
+        return scholarshipRepository.findByIsActive(active);
+    }
+    return scholarshipRepository.findAll();
+}
+
 }

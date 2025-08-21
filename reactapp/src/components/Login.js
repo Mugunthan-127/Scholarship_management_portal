@@ -12,7 +12,7 @@ const Login = ({ onSwitchToSignup }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  
+
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -28,7 +28,7 @@ const Login = ({ onSwitchToSignup }) => {
     try {
       const response = await apiService.login(formData);
       localStorage.setItem("token",response.token);
-     
+
       if (response.success) {
         login(response);
         navigate(from, { replace: true });

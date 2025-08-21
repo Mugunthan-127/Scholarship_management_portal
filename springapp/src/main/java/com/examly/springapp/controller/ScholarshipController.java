@@ -70,6 +70,16 @@ public class ScholarshipController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
+
+    @GetMapping("/search")
+public ResponseEntity<List<Scholarship>> searchScholarships(
+        @RequestParam(required = false) String keyword,
+        @RequestParam(required = false) Boolean active) {
+    
+    List<Scholarship> scholarships = scholarshipService.searchScholarships(keyword, active);
+    return ResponseEntity.ok(scholarships);
+}
+
     
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteScholarship(@PathVariable Long id) {

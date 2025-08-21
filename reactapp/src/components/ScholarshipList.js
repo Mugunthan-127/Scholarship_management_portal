@@ -7,6 +7,7 @@ const ScholarshipList = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('all'); // all, active, inactive
+  const [searchKeyword, setSearchKeyword] = useState('');
   const [selectedScholarship, setSelectedScholarship] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
 
@@ -21,23 +22,28 @@ const ScholarshipList = () => {
 
   useEffect(() => {
     fetchScholarships();
-  }, [filter]);
+  }, [filter, searchKeyword]);
 
   const fetchScholarships = async () => {
     try {
       setLoading(true);
       let response;
-      if (filter === 'active') {
-        response = await scholarshipAPI.getActiveScholarships();
+
+      // Use new search API if a keyword is provided
+      if (searchKeyword.trim()) {
+        const activeParam = filter === 'active' ? 'true' : filter === 'inactive' ? 'false' : '';
+        response = await scholarshipAPI.searchScholarships(searchKeyword, activeParam);
       } else {
-        response = await scholarshipAPI.getAllScholarships();
-        if (filter === 'inactive') {
-          // Filter inactive locally if needed
-          response.data = Array.isArray(response.data) ? response.data.filter(s => !s.isActive) : [];
+        if (filter === 'active') {
+          response = await scholarshipAPI.getActiveScholarships();
+        } else {
+          response = await scholarshipAPI.getAllScholarships();
+          if (filter === 'inactive') {
+            response.data = Array.isArray(response.data) ? response.data.filter(s => !s.isActive) : [];
+          }
         }
       }
-      console.log("Scholarships API response:", response.data);
-      // Defensive check for array
+
       if (Array.isArray(response.data)) {
         setScholarships(response.data);
         setError('');
@@ -136,25 +142,33 @@ const ScholarshipList = () => {
           </div>
         )}
 
-        {/* Filter Controls */}
-        <div style={{ marginBottom: '1rem' }}>
+        {/* Filter & Search Controls */}
+        <div style={{ marginBottom: '1rem', display: 'flex', gap: '1rem', alignItems: 'center' }}>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Search scholarships..."
+            value={searchKeyword}
+            onChange={(e) => setSearchKeyword(e.target.value)}
+          />
+
           <button 
             className={`btn ${filter === 'all' ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => setFilter('all')}
           >
-            All Scholarships
+            All
           </button>
           <button 
             className={`btn ${filter === 'active' ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => setFilter('active')}
           >
-            Active Only
+            Active
           </button>
           <button 
             className={`btn ${filter === 'inactive' ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => setFilter('inactive')}
           >
-            Inactive Only
+            Inactive
           </button>
         </div>
 
@@ -271,6 +285,7 @@ const ScholarshipList = () => {
                       >
                         {scholarship.isActive ? 'Deactivate' : 'Activate'}
                       </button>
+                      
                       <button 
                         className="btn btn-danger"
                         onClick={() => handleDelete(scholarship.id)}

@@ -29,6 +29,12 @@ export const scholarshipAPI = {
   updateScholarship: (id, scholarship) => api.put(`/scholarships/${id}`, scholarship),
   toggleScholarshipStatus: (id) => api.put(`/scholarships/${id}/toggle-status`),
   deleteScholarship: (id) => api.delete(`/scholarships/${id}`),
+  searchScholarships: (keyword = '', active = '') => {
+    const params = new URLSearchParams();
+    if (keyword) params.append('keyword', keyword);
+    if (active !== '') params.append('active', active);
+    return api.get(`/scholarships/search?${params.toString()}`);
+  }
 };
 
 // FAQ API calls
@@ -43,6 +49,17 @@ export const faqAPI = {
   updateFaq: (id, faq) => api.put(`/faqs/${id}`, faq),
   deleteFaq: (id) => api.delete(`/faqs/${id}`),
 };
+
+// Auth API calls
+export const authAPI = {
+  login: (credentials) => api.post('/auth/login', credentials).then(res => res.data),
+  signup: (userData) => api.post('/auth/signup', userData).then(res => res.data),
+  forgotPassword: (email) =>
+    api.post('/auth/forgot-password', null, { params: { email } }).then(res => res.data),
+  resetPassword: (token, newPassword) =>
+    api.post('/auth/reset-password', null, { params: { token, newPassword } }).then(res => res.data),
+};
+
 
 
 

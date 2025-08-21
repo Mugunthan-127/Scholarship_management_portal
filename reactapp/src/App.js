@@ -14,6 +14,8 @@ import Chatbot from './components/ScholarshipChatbot';
 
 import './App.css';
 import { AuthProvider } from './context/AuthContext';
+import ForgotPassword from './components/ForgotPassword';
+import ResetPassword from './components/ResetPassword';
 
 
 function App() {
@@ -29,6 +31,8 @@ function App() {
               <Route path="/" element={<Home />} />
                <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Signup />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+  <Route path="/reset-password" element={<ResetPassword />} />
                 
                 {/* Protected Routes */}
                 <Route path="/dashboard" element={
