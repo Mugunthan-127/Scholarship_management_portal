@@ -1,98 +1,83 @@
 package com.examly.springapp.controller;
 
+import com.examly.springapp.dto.ScholarshipDTO;
 import com.examly.springapp.entity.Scholarship;
-import com.examly.springapp.exception.ResourceNotFoundException;
+import com.examly.springapp.mapper.StudentMapper;
 import com.examly.springapp.service.ScholarshipService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/scholarships")
+@CrossOrigin(origins = "http://localhost:8081")
 public class ScholarshipController {
-
-  @Autowired
-  private ScholarshipService scholarshipService;
-
-@PostMapping
-public ResponseEntity<?> createScholarship(@Valid @RequestBody Scholarship scholarship, 
-                                         BindingResult result) {
-    if (result.hasErrors()) {
-        // This will automatically catch @Future validation failures
-        return ResponseEntity.badRequest()
-               .body(new ErrorResponse(result.getFieldError().getDefaultMessage()));
+    
+    private final ScholarshipService scholarshipService;
+    private final StudentMapper studentMapper;
+    
+    @Autowired
+    public ScholarshipController(ScholarshipService scholarshipService, StudentMapper studentMapper) {
+        this.scholarshipService = scholarshipService;
+        this.studentMapper = studentMapper;
     }
     
-    try {
-        Scholarship saved = scholarshipService.createScholarship(scholarship);
-        return new ResponseEntity<>(saved, HttpStatus.CREATED);
-    } catch (Exception e) {
-        return ResponseEntity.internalServerError()
-               .body(new ErrorResponse("Failed to create scholarship"));
+    @PostMapping
+    public ResponseEntity<ScholarshipDTO> createScholarship(@Valid @RequestBody ScholarshipDTO scholarshipDTO) {
+        Scholarship scholarship = studentMapper.toScholarshipEntity(scholarshipDTO);
+        Scholarship createdScholarship = scholarshipService.createScholarship(scholarship);
+        return new ResponseEntity<>(studentMapper.toScholarshipDto(createdScholarship), HttpStatus.CREATED);
+    }
+    
+    @GetMapping
+    public ResponseEntity<List<ScholarshipDTO>> getScholarships(@RequestParam(required = false) Boolean active) {
+        List<Scholarship> scholarships;
+        if (active != null && active) {
+            scholarships = scholarshipService.getActiveScholarships();
+        } else {
+            scholarships = scholarshipService.getAllScholarships();
+        }
+        return new ResponseEntity<>(studentMapper.toScholarshipDtoList(scholarships), HttpStatus.OK);
+    }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<ScholarshipDTO> getScholarshipById(@PathVariable Long id) {
+        return scholarshipService.getScholarshipById(id)
+                .map(scholarship -> new ResponseEntity<>(studentMapper.toScholarshipDto(scholarship), HttpStatus.OK))
+                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+    
+    @PutMapping("/{id}")
+    public ResponseEntity<ScholarshipDTO> updateScholarship(@PathVariable Long id, @Valid @RequestBody ScholarshipDTO scholarshipDTO) {
+        try {
+            Scholarship scholarship = studentMapper.toScholarshipEntity(scholarshipDTO);
+            Scholarship updatedScholarship = scholarshipService.updateScholarship(id, scholarship);
+            return new ResponseEntity<>(studentMapper.toScholarshipDto(updatedScholarship), HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+    
+    @PutMapping("/{id}/toggle-status")
+    public ResponseEntity<ScholarshipDTO> toggleScholarshipStatus(@PathVariable Long id) {
+        try {
+            Scholarship updatedScholarship = scholarshipService.toggleScholarshipStatus(id);
+            return new ResponseEntity<>(studentMapper.toScholarshipDto(updatedScholarship), HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+    
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteScholarship(@PathVariable Long id) {
+        try {
+            scholarshipService.deleteScholarship(id);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
     }
 }
-
-  @GetMapping
-  public ResponseEntity<List<Scholarship>> getScholarships(@RequestParam(required = false) Boolean active) {
-    if (active != null) {
-      return ResponseEntity.ok(scholarshipService.getScholarshipsByActive(active));
-    }
-    return ResponseEntity.ok(scholarshipService.getAllScholarships());
-  }
-
-  @GetMapping("/{id}")
-  public ResponseEntity<?> getScholarshipById(@PathVariable Long id) {
-    Optional<Scholarship> scholarship = scholarshipService.getScholarshipById(id);
-    if (scholarship.isEmpty()) {
-      throw new ResourceNotFoundException("Scholarship not found");
-    }
-    return ResponseEntity.ok(scholarship.get());
-  }
-
-  @PutMapping("/{id}")
-public ResponseEntity<?> updateScholarship(@PathVariable Long id,
-                                           @Valid @RequestBody Scholarship scholarship,
-                                           BindingResult result) {
-    if (result.hasErrors()) {
-        return ResponseEntity.badRequest()
-               .body(new ErrorResponse(result.getFieldError().getDefaultMessage()));
-    }
-
-    try {
-        Scholarship updated = scholarshipService.updateScholarship(id, scholarship);
-        return ResponseEntity.ok(updated);
-    } catch (ResourceNotFoundException e) {
-        throw e;
-    } catch (Exception e) {
-        return ResponseEntity.internalServerError()
-               .body(new ErrorResponse("Failed to update scholarship"));
-    }
-}
-@DeleteMapping("/{id}")
-public ResponseEntity<?> deleteScholarship(@PathVariable Long id) {
-    try {
-        scholarshipService.deleteScholarship(id);
-        return ResponseEntity.noContent().build();
-    } catch (ResourceNotFoundException e) {
-        throw e;
-    } catch (Exception e) {
-        return ResponseEntity.internalServerError()
-               .body(new ErrorResponse("Failed to delete scholarship"));
-    }
-}
-
-
-  static class ErrorResponse {
-    private String message;
-    public ErrorResponse(String message) { this.message = message; }
-    public String getMessage() { return message; }
-  }
-} 
-

@@ -1,86 +1,80 @@
 package com.examly.springapp.controller;
 
+import com.examly.springapp.dto.StudentDTO;
 import com.examly.springapp.entity.Student;
-import com.examly.springapp.exception.ErrorResponse;
-import com.examly.springapp.exception.ResourceNotFoundException;
+import com.examly.springapp.mapper.StudentMapper;
 import com.examly.springapp.service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.web.bind.annotation.*;
 import java.util.List;
+
 
 @RestController
 @RequestMapping("/api/students")
+@CrossOrigin(origins = "http://localhost:3000")
 public class StudentController {
-
-  @Autowired
-  private StudentService studentService;
-
-  @PostMapping
-public ResponseEntity<?> createStudent(@Valid @RequestBody Student student, BindingResult bindingResult) {
-    if (bindingResult.hasErrors()) {
-        // Get the first validation error message
-        String errorMessage = bindingResult.getFieldErrors().stream()
-            .findFirst()
-            .map(fieldError -> fieldError.getDefaultMessage())
-            .orElse("Validation failed");
-        return ResponseEntity.badRequest()
-               .body(new ErrorResponse(errorMessage));
+    
+    private final StudentService studentService;
+    private final StudentMapper studentMapper;
+    
+    @Autowired
+    public StudentController(StudentService studentService, StudentMapper studentMapper) {
+        this.studentService = studentService;
+        this.studentMapper = studentMapper;
     }
     
-    Student createdStudent = studentService.createStudent(student);
-    return new ResponseEntity<>(createdStudent, HttpStatus.CREATED);
-}
-
-
-  @GetMapping
-  public ResponseEntity<List<Student>> getAllStudents() {
-    List<Student> students = studentService.getAllStudents();
-    return ResponseEntity.ok(students);
-  }
-
-  @GetMapping("/{id}")
-  public ResponseEntity<?> getStudentById(@PathVariable Long id) {
-    return studentService.getStudentById(id)
-        .map(ResponseEntity::ok)
-        .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
-  }
- @PutMapping("/{id}")
-public ResponseEntity<?> updateStudent(
-        @PathVariable Long id,
-        @Valid @RequestBody Student student,
-        BindingResult bindingResult) {
-
-    if (bindingResult.hasErrors()) {
-        String errorMessage = bindingResult.getFieldErrors().stream()
-                .findFirst()
-                .map(fieldError -> fieldError.getDefaultMessage())
-                .orElse("Validation failed");
-        return ResponseEntity.badRequest().body(new ErrorResponse(errorMessage));
+    @PostMapping
+    public ResponseEntity<StudentDTO> createStudent(@Valid @RequestBody StudentDTO studentDTO) {
+        try {
+            Student student = studentMapper.toStudentEntity(studentDTO);
+            Student createdStudent = studentService.createStudent(student);
+            return new ResponseEntity<>(studentMapper.toStudentDto(createdStudent), HttpStatus.CREATED);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(null, HttpStatus.CONFLICT);
+        }
     }
-
-    Student updatedStudent = studentService.updateStudent(id, student);
-    return ResponseEntity.ok(updatedStudent);
+    
+    @GetMapping
+    public ResponseEntity<List<StudentDTO>> getAllStudents() {
+        List<Student> students = studentService.getAllStudents();
+        return new ResponseEntity<>(studentMapper.toStudentDtoList(students), HttpStatus.OK);
+    }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<StudentDTO> getStudentById(@PathVariable Long id) {
+        return studentService.getStudentById(id)
+                .map(student -> new ResponseEntity<>(studentMapper.toStudentDto(student), HttpStatus.OK))
+                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+    
+    @GetMapping("/email/{email}")
+    public ResponseEntity<StudentDTO> getStudentByEmail(@PathVariable String email) {
+        return studentService.getStudentByEmail(email)
+                .map(student -> new ResponseEntity<>(studentMapper.toStudentDto(student), HttpStatus.OK))
+                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+    
+    @PutMapping("/{id}")
+    public ResponseEntity<StudentDTO> updateStudent(@PathVariable Long id, @Valid @RequestBody StudentDTO studentDTO) {
+        try {
+            Student student = studentMapper.toStudentEntity(studentDTO);
+            Student updatedStudent = studentService.updateStudent(id, student);
+            return new ResponseEntity<>(studentMapper.toStudentDto(updatedStudent), HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+    
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
+        try {
+            studentService.deleteStudent(id);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
 }
-
-@DeleteMapping("/{id}")
-public ResponseEntity<?> deleteStudent(@PathVariable Long id) {
-    studentService.deleteStudent(id);
-    return ResponseEntity.noContent().build();
-}
-
-
-
-} 
-

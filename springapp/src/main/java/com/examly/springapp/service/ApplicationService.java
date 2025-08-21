@@ -1,12 +1,15 @@
 package com.examly.springapp.service;
 
-import com.examly.springapp.entity.*;
-import com.examly.springapp.exception.BadRequestException;
-import com.examly.springapp.repository.*;
+import com.examly.springapp.entity.Application;
+import com.examly.springapp.entity.ApplicationStatus;
+import com.examly.springapp.entity.Student;
+import com.examly.springapp.entity.Scholarship;
+import com.examly.springapp.repository.ApplicationRepository;
+import com.examly.springapp.repository.StudentRepository;
+import com.examly.springapp.repository.ScholarshipRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,31 +23,27 @@ public class ApplicationService {
     private StudentRepository studentRepository;
 
     @Autowired
-    private ScholarshipRepository scholarshipRepository; // Renamed for clarity
+    private ScholarshipRepository scholarshipRepository;
 
-    public Application createApplication(Long studentId, Long scholarshipId, String documents) {
-        // 1. Find student (exact match to test expectation)
-        //Student student = studentRepository.findById(studentId)
-        
+    public Application submitApplication(Long studentId, Long scholarshipId, String documents) {
+        // Check if application already exists
+        if (applicationRepository.existsByStudentIdAndScholarshipId(studentId, scholarshipId)) {
+            throw new RuntimeException("Application already exists for this student and scholarship");
+        }
+
         Student student = studentRepository.findById(studentId)
-           .orElseThrow(() -> new IllegalArgumentException("Student not found"));
-        
-        // 2. Find scholarship (was missing in your code)
+                .orElseThrow(() -> new RuntimeException("Student not found with id: " + studentId));
+
         Scholarship scholarship = scholarshipRepository.findById(scholarshipId)
-            .orElseThrow(() -> new IllegalArgumentException("Scholarship not found"));
+                .orElseThrow(() -> new RuntimeException("Scholarship not found with id: " + scholarshipId));
 
-        // 3. Create application
-        Application app = new Application();
-        app.setStudent(student);
-        app.setScholarship(scholarship); // Set the found scholarship entity
-        app.setDocuments(documents);
-        app.setApplicationDate(LocalDate.now());
-        app.setStatus(ApplicationStatus.PENDING);
+        if (!scholarship.getIsActive()) {
+            throw new RuntimeException("Cannot apply to inactive scholarship");
+        }
 
-        return applicationRepository.save(app);
+        Application application = new Application(student, scholarship, documents);
+        return applicationRepository.save(application);
     }
-
-    // ... keep other methods unchanged ...
 
     public List<Application> getAllApplications() {
         return applicationRepository.findAll();
@@ -54,26 +53,37 @@ public class ApplicationService {
         return applicationRepository.findByStatus(status);
     }
 
+    public List<Application> getApplicationsByStudentId(Long studentId) {
+        return applicationRepository.findByStudentId(studentId);
+    }
+
     public Optional<Application> getApplicationById(Long id) {
         return applicationRepository.findById(id);
     }
 
     public Application updateApplicationStatus(Long id, ApplicationStatus status, String comments) {
-Optional<Application> appOpt = applicationRepository.findById(id);
-if (appOpt.isEmpty()) {
-throw new IllegalArgumentException("Application not found");
-}
+        return applicationRepository.findById(id)
+                .map(application -> {
+                    application.setStatus(status);
+                    if (comments != null) {
+                        application.setComments(comments);
+                    }
+                    return applicationRepository.save(application);
+                })
+                .orElseThrow(() -> new RuntimeException("Application not found with id: " + id));
+    }
 
-if (status == null || (!status.equals(ApplicationStatus.PENDING)
-&& !status.equals(ApplicationStatus.APPROVED)
-&& !status.equals(ApplicationStatus.REJECTED))) {
-throw new IllegalArgumentException("Status must be PENDING, APPROVED, or REJECTED");
-}
+    public void deleteApplication(Long id) {
+        if (!applicationRepository.existsById(id)) {
+            throw new RuntimeException("Application not found with id: " + id);
+        }
+        applicationRepository.deleteById(id);
+    }
 
-Application app = appOpt.get();
-app.setStatus(status);
-app.setComments(comments);
-
-return applicationRepository.save(app);
-}
+    // ✅ NEW helper method to support role-based checks
+    public Long getStudentIdByEmail(String email) {
+        return studentRepository.findByEmail(email)
+                .map(Student::getId)
+                .orElseThrow(() -> new RuntimeException("Student not found with email: " + email));
+    }
 }
