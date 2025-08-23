@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import apiService from '../services/apiService';
 import './Navbar.css';
+import Notifications from './Notifications';
+import AnalyticsDashboard from './FloatingAnalytics';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -73,6 +75,11 @@ const Navbar = () => {
           <span className="logo-icon">🎓</span>
           <span className="brand-text">Scholarship Portal</span>
         </Link>
+        
+   <Notifications studentId={1} />
+   <AnalyticsDashboard/>
+
+
         
         <div className="navbar-right">
           <button 
